@@ -62,7 +62,7 @@ async function loadShuqi(i,pos,q,request,earlier=false){
   await readShuqiPart(list,i)
   if(ticket!==loadID||list!==parts||n!==pendingChapter)return
   if(earlier)older(i)
-  else show(i,pos,q,request)
+  else return show(i,pos,q,request)
  }catch(e){
   if(ticket===loadID&&n===pendingChapter){if(earlier)toast(e.message);else shuqiFailure(e,i)}
  }

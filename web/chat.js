@@ -299,6 +299,7 @@ function show(i,pos=0,q='',request=''){
  const hit=thread.querySelector('mark');if(hit)hit.scrollIntoView({block:'center'})
  save();contacts()
  requestAnimationFrame(trackChapter)
+ return true
 }
 function older(n){
  if(parts[n].remote)return loadShuqi(n,0,'','',true)
@@ -326,7 +327,31 @@ function chapterNumber(title){
  }
  return total+part
 }
-$('#send').onsubmit=e=>{e.preventDefault();let s=$('#message').value.trim();if(!s)return step(1);if(/^\d+$/.test(s)){let dest=fromShuqi()?parts.findIndex(c=>chapterNumber(c.name)===Number(s)):+s-1;if(dest>=0&&dest<parts.length)show(dest,0,'','第 '+s+' 章');else toast('目录中未找到该章节')}else historyPanel(s)}
+function promoteBook(book){
+ const key=String(book.id)
+ order=[key,...order.filter(id=>id!==key)]
+ set('shelfOrder',order)
+ contacts()
+ list.scrollTop=0
+ set('shelfScroll',0)
+}
+$('#send').onsubmit=async e=>{
+ e.preventDefault()
+ if(!current||!parts.length||$('#composer').hidden)return
+ const book=current, ticket=loadID, s=$('#message').value.trim()
+ if(s&&!/^\d+$/.test(s)){
+  historyPanel(s)
+  promoteBook(book)
+  return
+ }
+ const dest=!s?idx+1:fromShuqi()?parts.findIndex(c=>chapterNumber(c.name)===Number(s)):+s-1
+ if(dest<0||dest>=parts.length){
+  if(s)toast('目录中未找到该章节')
+  return
+ }
+ const sent=await show(dest,0,'',s?'第 '+s+' 章':'next')
+ if(sent&&ticket===loadID&&current===book)promoteBook(book)
+}
 function historyPanel(q=''){
  if(!parts.length)return
  $('#filter').placeholder=fromShuqi()?'搜索全部章名或已读正文':'搜索章节或正文'
