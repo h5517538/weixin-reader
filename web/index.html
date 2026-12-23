@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="weixin.svg"><title>薇信 · 私人阅读室</title><link rel="stylesheet" href="chat.css?v=10"></head>
+<body>
+<aside id="rail"><div class="logo portrait" title="薇信" style="--x:33.3333%;--y:0%"></div>
+<button data-icon="chat" title="阅读会话" id="all" class="active"></button>
+<button data-icon="books" title="全部书籍" id="library"></button>
+<button data-icon="bookmark" title="我的收藏" id="marks"></button>
+<button data-icon="globe" title="在线书源" id="sites"></button>
+<div class="spacer"></div>
+<button data-icon="folder" title="导入 TXT" id="import"></button>
+<button data-icon="settings" title="阅读设置" id="settings"></button></aside>
+<aside id="contacts"><form id="search"><label class="field"><i data-icon="search"></i><input id="query" placeholder="搜索" autocomplete="off" aria-label="搜索"></label><button type="button" title="添加书籍" data-icon="plus" id="add"></button></form><div id="list"></div></aside>
+<div id="splitter" role="separator" aria-orientation="vertical" aria-label="调整通讯录宽度" aria-controls="contacts" tabindex="0"></div>
+<main><header><button id="mobile" data-icon="left" title="返回书架"></button><b id="title">薇信</b><span id="subtitle"></span><div class="spacer"></div><button id="history" title="查找聊天记录" data-icon="history"></button><button id="more" title="书籍信息" data-icon="more"></button></header>
+<section id="thread"></section>
+<div id="composer"><div class="tools"><button id="prev" title="上一章" data-icon="left"></button><button id="next" title="next" data-icon="right"></button><button id="toc" title="章节目录" data-icon="list"></button><button id="fav" title="收藏本章" data-icon="bookmark"></button><button id="type" title="阅读设置" data-icon="font"></button><div class="spacer"></div><span id="counter"></span></div>
+<form id="send"><input id="message" placeholder="输入章节号或关键词，回车查找" autocomplete="off" aria-label="输入章节号或关键词"><button class="green" id="sendBtn">发送</button></form></div>
+<aside id="drawer" hidden><div class="line"><b>聊天记录</b><button data-icon="close" title="关闭记录" id="closeDrawer"></button></div><label class="field"><i data-icon="search"></i><input placeholder="搜索章节或正文" id="filter"></label><div id="matches"></div></aside></main>
+<input type="file" id="file" multiple accept=".txt,text/plain" hidden><dialog></dialog><div id="toast" hidden></div>
+<script src="art.js"></script><script src="chapters.js"></script><script src="shuqi.js?v=10"></script><script src="chat.js?v=11"></script></body></html>

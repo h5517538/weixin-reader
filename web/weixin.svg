@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <linearGradient id="jade" x1="0" y1="0" x2=".18" y2="1">
+ <stop stop-color="#16e882"/><stop offset="1" stop-color="#00b85e"/>
+ </linearGradient>
+ <linearGradient id="paper" x2=".35" y2="1">
+ <stop stop-color="white"/><stop offset="1" stop-color="#e0ffea"/>
+ </linearGradient>
+</defs>
+<rect x="67" y="67" width="890" height="890" rx="204" fill="url(#jade)"/>
+<path fill="#fff" d="M438 217C281 217 157 318 157 446c0 74 41 140 111 184l-26 84q-3 15 13 9l105-57q38 9 78 9c157 0 282-102 282-229S595 217 438 217Z"/>
+<g fill="#06c66a"><circle cx="346" cy="400" r="35"/><circle cx="530" cy="400" r="35"/></g>
+<path fill="url(#paper)" stroke="#06c66a" stroke-width="21" stroke-linejoin="round" d="M654 440c-129 0-232 83-232 188s103 188 232 188q34 0 69-9l91 47-20-76c57-35 92-89 92-150 0-105-103-188-232-188Z"/>
+<path fill="#05bb65" d="M536 563q54-11 106 19v128q-50-28-106-18zm236 0q-54-11-106 19v128q50-28 106-18z"/>
+</svg>

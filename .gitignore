@@ -1,0 +1,14 @@
+__pycache__/
+data/shuqi/
+data/books/
+*.app/
+dist/
+build/
+*.spec
+*.dmg
+*.key
+*.pem
+.env*
+.DS_Store
+node_modules/
+.venv/
