@@ -39,6 +39,36 @@ class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegat
     let home = URL(string:CommandLine.arguments.contains("--smoke") ? "http://127.0.0.1:18765/" : "http://127.0.0.1:18763/")!
     let library = WKWebView(frame:.zero)
     let online = WKWebView(frame:.zero)
+    let loading = NSStackView()
+    let spinner = NSProgressIndicator()
+    func showLoading(in view:NSView) {
+        library.isHidden = true
+        let icon = NSImageView()
+        icon.image = NSApp.applicationIconImage
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.setAccessibilityElement(false)
+        spinner.style = .spinning
+        spinner.controlSize = .small
+        spinner.sizeToFit()
+        let text = NSTextField(labelWithString:"正在打开书架…")
+        text.textColor = .secondaryLabelColor
+        let status = NSStackView(views:[spinner,text])
+        status.spacing = 8
+        loading.orientation = .vertical
+        loading.alignment = .centerX
+        loading.spacing = 12
+        loading.addArrangedSubview(icon)
+        loading.addArrangedSubview(status)
+        loading.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(loading)
+        NSLayoutConstraint.activate([
+            icon.widthAnchor.constraint(equalToConstant:76),
+            icon.heightAnchor.constraint(equalToConstant:76),
+            loading.centerXAnchor.constraint(equalTo:view.centerXAnchor),
+            loading.centerYAnchor.constraint(equalTo:view.centerYAnchor,constant:12)
+        ])
+        spinner.startAnimation(nil)
+    }
     let bar = NSStackView()
     let label = NSTextField(labelWithString:"")
     var window: ReaderWindow!
@@ -122,6 +152,7 @@ class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegat
             self?.label.stringValue = (web.url?.host ?? "") + "   ·   " + (web.title ?? "")
         }]
         bar.isHidden = true;online.isHidden = true
+        showLoading(in:view)
         window.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)
         connect()
     }
@@ -176,10 +207,29 @@ class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegat
         let local = u.scheme == "http" && u.host == home.host && u.port == home.port
         decisionHandler((web === library ? local : u.scheme == "https" || u.absoluteString == "about:blank") ? .allow:.cancel)
     }
+    func launchFailed(_ web:WKWebView,_ error:Error) {
+        guard web === library, loading.superview != nil, (error as NSError).code != NSURLErrorCancelled else {return}
+        spinner.stopAnimation(nil)
+        let alert = NSAlert()
+        alert.messageText = "书架加载失败"
+        alert.informativeText = error.localizedDescription
+        alert.addButton(withTitle:"重试")
+        alert.addButton(withTitle:"退出")
+        if alert.runModal() == .alertFirstButtonReturn {
+            spinner.startAnimation(nil)
+            connect()
+        } else { NSApp.terminate(nil) }
+    }
+    func webView(_ web:WKWebView,didFail navigation:WKNavigation!,withError error:Error){launchFailed(web,error)}
     func webView(_ web:WKWebView,didCommit navigation:WKNavigation!){
         if web === online {label.stringValue = web.url?.host ?? ""}
     }
     func webView(_ web:WKWebView,didFinish navigation:WKNavigation!){
+        if web === library && loading.superview != nil {
+            library.isHidden = false
+            spinner.stopAnimation(nil)
+            loading.removeFromSuperview()
+        }
         if web === library && web.url?.path == "/classic.html" { window.dragArea = .zero }
         if web === online {
             let title = web.title ?? ""
@@ -215,6 +265,7 @@ class Reader: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegat
         }
     }
     func webView(_ web:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error){
+        if web === library {launchFailed(web,error);return}
         if (error as NSError).code != NSURLErrorCancelled {label.stringValue = error.localizedDescription}
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {true}

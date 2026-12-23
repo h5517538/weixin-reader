@@ -17,7 +17,7 @@ function shuqiFailure(error,i){
 }
 async function openShuqi(ticket,target){
  let p=progress[current.id]
- thread.innerHTML='<div class="empty">正在读取书旗目录…</div>'
+ thread.innerHTML='<div class="empty loading" role="status">正在读取书旗目录…</div>'
  try{
   const data=await fetchShuqi('catalog')
   if(ticket!==loadID)return

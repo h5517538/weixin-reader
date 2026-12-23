@@ -59,9 +59,12 @@ function removeBook(book){
  if(!shelf[book.id])return
  const selected=current?.id===book.id
  if(selected){save();scrollReady=false;$('#drawer').hidden=true}
+ const oldIndex=order.indexOf(String(book.id))
+ order=order.filter(k=>k!==String(book.id))
+ set('shelfOrder',order)
  delete shelf[book.id];set('shelf',shelf)
  if(selected){
-  const next=Object.values(shelf).sort((a,b)=>(progress[b.id]?.time||b.added||0)-(progress[a.id]?.time||a.added||0))[0]
+  const next=shelf[order[Math.min(oldIndex,order.length-1)]]
   openBook(next)
  }else contacts()
  const notice=$('#toast')
@@ -71,16 +74,75 @@ function removeBook(book){
  undo.textContent='撤销'
  undo.onclick=()=>{
   notice.hidden=true
-  if(!shelf[book.id]){shelf[book.id]=book;set('shelf',shelf)}
+  if(!shelf[book.id]){order.splice(Math.max(0,oldIndex),0,String(book.id));set('shelfOrder',order);shelf[book.id]=book;set('shelf',shelf)}
   if(selected||!current)openBook(book);else contacts()
  }
  notice.append(undo);notice.hidden=false
  toastID=setTimeout(()=>notice.hidden=true,5500)
 }
+const list=$('#list')
+let order=get('shelfOrder',[]),moving=null
 function contacts(){
- let books=Object.values(shelf).sort((a,b)=>(progress[b.id]?.time||b.added||0)-(progress[a.id]?.time||a.added||0))
+ if(moving)return
+ const top=list.scrollTop
+ const known=new Set(order)
+ const added=Object.values(shelf).filter(b=>!known.has(String(b.id)))
+ added.sort((a,b)=>(progress[b.id]?.time||b.added||0)-(progress[a.id]?.time||a.added||0))
+ const next=[...added.map(b=>String(b.id)),...order.filter(k=>Object.hasOwn(shelf,k))]
+ if(next.join('\n')!==order.join('\n'))set('shelfOrder',next)
+ order=next
+ const books=order.map(k=>shelf[k])
  $('#list').innerHTML=books.map((b,i)=>{let p=progress[b.id];return '<button class="contact '+(current?.id===b.id?'selected':'')+'" data-n="'+i+'">'+avatar(b)+'<span class="info"><span class="line"><b>'+esc(b.title)+'</b><time>'+clock(p?.time||b.added)+'</time></span><small>'+esc(p?.name||(b.url?'[在线] ':'')+b.author)+'</small></span></button>'}).join('')||'<div class="empty">搜索小说，加入书架</div>'
- $('#list').querySelectorAll('button').forEach(x=>{x.title=books[x.dataset.n].title;x.oncontextmenu=e=>openBookMenu(e,books[x.dataset.n]);x.onclick=()=>openBook(books[x.dataset.n])})
+ list.scrollTop=top
+ list.querySelectorAll('.contact').forEach(row=>{
+  const book=books[row.dataset.n]
+  row.title=book.title+' · 拖动调整位置'
+  row.draggable=true
+  row.oncontextmenu=e=>openBookMenu(e,book)
+  row.onclick=()=>{if(!moving&&current?.id!==book.id)openBook(book);else document.body.classList.add('opened')}
+ })
+}
+function clearDrop(){
+ list.querySelector('.dropBefore,.dropAfter')?.classList.remove('dropBefore','dropAfter')
+}
+list.ondragstart=e=>{
+ const row=e.target.closest('.contact')
+ if(!row||e.target.closest('img')){e.preventDefault();return}
+ moving=row
+ e.dataTransfer.effectAllowed='move'
+ e.dataTransfer.setData('text/plain',row.title)
+ row.classList.add('moving')
+}
+function dropIndex(e){
+ const row=e.target.closest('.contact')
+ if(!row)return order.length
+ const rect=row.getBoundingClientRect()
+ return Number(row.dataset.n)+(e.clientY>rect.top+rect.height/2?1:0)
+}
+list.ondragover=e=>{
+ if(!moving)return
+ e.preventDefault()
+ e.dataTransfer.dropEffect='move'
+ clearDrop()
+ const i=dropIndex(e)
+ const row=list.children[i]||list.lastElementChild
+ row.classList.add(i===order.length?'dropAfter':'dropBefore')
+}
+list.ondragleave=e=>{if(!list.contains(e.relatedTarget))clearDrop()}
+function finishMove(){
+ if(!moving)return
+ moving=null
+ contacts()
+}
+list.ondragend=finishMove
+list.ondrop=e=>{
+ if(!moving)return
+ e.preventDefault()
+ const from=Number(moving.dataset.n),to=dropIndex(e)
+ const [key]=order.splice(from,1)
+ order.splice(to>from?to-1:to,0,key)
+ set('shelfOrder',order)
+ finishMove()
 }
 function save(){
  clearTimeout(saveID)
@@ -93,7 +155,7 @@ function save(){
  set('progress',progress)
 }
 thread.onscroll=()=>{trackChapter();clearTimeout(saveID);saveID=setTimeout(save,150)}
-window.addEventListener('pagehide',save)
+window.addEventListener('pagehide',()=>{save();set('shelfScroll',list.scrollTop)})
 function rememberChapter(info){
  set('lastOnline',info)
  if(current?.id==='star'&&info.title.includes('星痕之门'))set('starLast',info)
@@ -118,7 +180,7 @@ async function openBook(b,target){
  $('#title').textContent=b.title;$('#subtitle').textContent=b.author;$('#message').value='';document.body.classList.add('opened');contacts()
  if(fromShuqi())return openShuqi(id,target)
  if(b.url){website(b);return}
- thread.innerHTML='<div class="empty">'+(b.cached?'正在整理章节…':'正在下载并校验正文…')+'</div>'
+ thread.innerHTML='<div class="empty loading" role="status">'+(b.cached?'正在整理章节…':'正在下载并校验正文…')+'</div>'
  try{
   let text
   if(files[b.id])text=await fileDB('get',b.id)
@@ -293,8 +355,9 @@ $('#marks').onclick=()=>{
  dlg.querySelectorAll('.match').forEach(x=>x.onclick=()=>{let v=a[x.dataset.i];dlg.close();addBook(v.b,v.i)})
 }
 function addBook(b,target){
+ const fresh=!order.includes(String(b.id))
  if(!shelf[b.id])shelf[b.id]={...b,added:Date.now()}
- set('shelf',shelf);openBook(shelf[b.id],target);$('#list').scrollTop=0
+ set('shelf',shelf);openBook(shelf[b.id],target);if(fresh)list.scrollTop=0
 }
 const channels=['全部','书旗小说','古登堡计划','中文诗词库','本地 TXT','在线网站']
 let findTimer,lookupTicket=0
@@ -465,7 +528,7 @@ async function start(){
  }
  if(shelf.star)shelf.star.source=star.source
  let first=(location.hash==='#shuqi'&&shelf.star)||shelf[get('chatLast','')]||(!Object.keys(progress).length&&shelf['23962'])||Object.values(shelf).sort((a,b)=>(progress[b.id]?.time||0)-(progress[a.id]?.time||0))[0]
- contacts();await openBook(first)
+ contacts();list.scrollTop=get('shelfScroll',0);await openBook(first)
  if(innerWidth<=620)document.body.classList.remove('opened')
 }
 start().catch(e=>{thread.textContent='无法打开书架，请重新启动薇信。';console.error(e)})

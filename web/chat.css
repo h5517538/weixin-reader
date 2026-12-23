@@ -38,3 +38,12 @@ body.mac main header{-webkit-user-select:none;user-select:none}
 #toast button{color:#46d89f;margin-left:12px}
 .chapterBlock{display:flow-root}
 #chapterTail{min-height:36px}
+.contact{-webkit-user-select:none;user-select:none;-webkit-user-drag:element}
+.contact img{-webkit-user-drag:none;pointer-events:none}
+.contact.moving{opacity:.5}
+.contact.dropBefore{box-shadow:inset 0 3px #53e7ac}
+.contact.dropAfter{box-shadow:inset 0 -3px #53e7ac}
+.empty.loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:65%}
+.loading:before{content:"";width:16px;height:16px;border:2px solid #ffffff25;border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading:before{animation:none}}

@@ -11,7 +11,7 @@
 <aside id="contacts"><form id="search"><label class="field"><i data-icon="search"></i><input id="query" placeholder="搜索" autocomplete="off" aria-label="搜索"></label><button type="button" title="添加书籍" data-icon="plus" id="add"></button></form><div id="list"></div></aside>
 <div id="splitter" role="separator" aria-orientation="vertical" aria-label="调整通讯录宽度" aria-controls="contacts" tabindex="0"></div>
 <main><header><button id="mobile" data-icon="left" title="返回书架"></button><b id="title">薇信</b><span id="subtitle"></span><div class="spacer"></div><button id="history" title="查找聊天记录" data-icon="history"></button><button id="more" title="书籍信息" data-icon="more"></button></header>
-<section id="thread"></section>
+<section id="thread"><div class="empty loading" role="status">正在打开书架…</div></section>
 <div id="composer"><div class="tools"><button id="prev" title="上一章" data-icon="left"></button><button id="next" title="next" data-icon="right"></button><button id="toc" title="章节目录" data-icon="list"></button><button id="fav" title="收藏本章" data-icon="bookmark"></button><button id="type" title="阅读设置" data-icon="font"></button><div class="spacer"></div><span id="counter"></span></div>
 <form id="send"><input id="message" placeholder="输入章节号或关键词，回车查找" autocomplete="off" aria-label="输入章节号或关键词"><button class="green" id="sendBtn">发送</button></form></div>
 <aside id="drawer" hidden><div class="line"><b>聊天记录</b><button data-icon="close" title="关闭记录" id="closeDrawer"></button></div><label class="field"><i data-icon="search"></i><input placeholder="搜索章节或正文" id="filter"></label><div id="matches"></div></aside></main>
