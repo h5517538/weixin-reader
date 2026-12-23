@@ -1,3 +1,3 @@
 #!/bin/zsh
 cd "${0:A:h}"
-exec python3 reader.py
+exec cargo run --release --locked
